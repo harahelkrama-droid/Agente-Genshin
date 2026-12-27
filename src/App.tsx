@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { CHARACTER_MAP } from './characters.ts';
 import { Search, ShieldAlert, CheckCircle2, AlertTriangle, XCircle, HelpCircle, User, Award, RefreshCw, Sparkles } from 'lucide-react';
 
 interface CharacterBuildResult {
@@ -24,96 +25,73 @@ interface CharacterBuildResult {
   };
 }
 
-// Character mapping for Enka icons and names
-const CHARACTER_MAP: Record<number, { name: string; icon: string }> = {
-  10000002: { name: 'Kamisato Ayaka', icon: 'Ayaka' },
-  10000003: { name: 'Jean', icon: 'Jean' },
-  10000006: { name: 'Lisa', icon: 'Lisa' },
-  10000014: { name: 'Barbara', icon: 'Barbara' },
-  10000015: { name: 'Kaeya', icon: 'Kaeya' },
-  10000016: { name: 'Diluc', icon: 'Diluc' },
-  10000020: { name: 'Razor', icon: 'Razor' },
-  10000021: { name: 'Amber', icon: 'Amber' },
-  10000022: { name: 'Venti', icon: 'Venti' },
-  10000023: { name: 'Xiangling', icon: 'Xiangling' },
-  10000024: { name: 'Beidou', icon: 'Beidou' },
-  10000025: { name: 'Xingqiu', icon: 'Xingqiu' },
-  10000026: { name: 'Xiao', icon: 'Xiao' },
-  10000027: { name: 'Ningguang', icon: 'Ningguang' },
-  10000029: { name: 'Klee', icon: 'Klee' },
-  10000030: { name: 'Zhongli', icon: 'Zhongli' },
-  10000031: { name: 'Fischl', icon: 'Fischl' },
-  10000032: { name: 'Bennett', icon: 'Bennett' },
-  10000033: { name: 'Tartaglia', icon: 'Tartaglia' },
-  10000034: { name: 'Noelle', icon: 'Noelle' },
-  10000035: { name: 'Qiqi', icon: 'Qiqi' },
-  10000036: { name: 'Chongyun', icon: 'Chongyun' },
-  10000037: { name: 'Ganyu', icon: 'Ganyu' },
-  10000038: { name: 'Albedo', icon: 'Albedo' },
-  10000039: { name: 'Diona', icon: 'Diona' },
-  10000041: { name: 'Mona', icon: 'Mona' },
-  10000042: { name: 'Keqing', icon: 'Keqing' },
-  10000043: { name: 'Sucrose', icon: 'Sucrose' },
-  10000044: { name: 'Xinyan', icon: 'Xinyan' },
-  10000045: { name: 'Rosaria', icon: 'Rosaria' },
-  10000046: { name: 'Hu Tao', icon: 'HuTao' },
-  10000047: { name: 'Kaedehara Kazuha', icon: 'Kazuha' },
-  10000048: { name: 'Yanfei', icon: 'Yanfei' },
-  10000049: { name: 'Eula', icon: 'Eula' },
-  10000050: { name: 'Raiden Shogun', icon: 'Raiden' },
-  10000051: { name: 'Sayu', icon: 'Sayu' },
-  10000052: { name: 'Yoimiya', icon: 'Yoimiya' },
-  10000054: { name: 'Sangonomiya Kokomi', icon: 'Kokomi' },
-  10000055: { name: 'Gorou', icon: 'Gorou' },
-  10000056: { name: 'Arataki Itto', icon: 'Itto' },
-  10000057: { name: 'Kujou Sara', icon: 'Sara' },
-  10000058: { name: 'Shenhe', icon: 'Shenhe' },
-  10000059: { name: 'Yun Jin', icon: 'YunJin' },
-  10000060: { name: 'Yae Miko', icon: 'Yae' },
-  10000062: { name: 'Kamisato Ayato', icon: 'Ayato' },
-  10000063: { name: 'Yelan', icon: 'Yelan' },
-  10000064: { name: 'Kirara', icon: 'Kirara' },
-  10000066: { name: 'Shikanoin Heizou', icon: 'Heizou' },
-  10000068: { name: 'Tighnari', icon: 'Tighnari' },
-  10000069: { name: 'Collei', icon: 'Collei' },
-  10000070: { name: 'Dori', icon: 'Dori' },
-  10000071: { name: 'Cyno', icon: 'Cyno' },
-  10000072: { name: 'Nilou', icon: 'Nilou' },
-  10000073: { name: 'Nahida', icon: 'Nahida' },
-  10000074: { name: 'Layla', icon: 'Layla' },
-  10000075: { name: 'Wanderer', icon: 'Wanderer' },
-  10000076: { name: 'Faruzan', icon: 'Faruzan' },
-  10000077: { name: 'Yaoyao', icon: 'Yaoyao' },
-  10000078: { name: 'Alhaitham', icon: 'Alhaitham' },
-  10000079: { name: 'Dehya', icon: 'Dehya' },
-  10000080: { name: 'Mika', icon: 'Mika' },
-  10000081: { name: 'Kaveh', icon: 'Kaveh' },
-  10000082: { name: 'Baizhu', icon: 'Baizhu' },
-  10000084: { name: 'Lyney', icon: 'Lyney' },
-  10000085: { name: 'Lynette', icon: 'Lynette' },
-  10000086: { name: 'Freminet', icon: 'Freminet' },
-  10000087: { name: 'Wriothesley', icon: 'Wriothesley' },
-  10000088: { name: 'Neuvillette', icon: 'Neuvillette' },
-  10000089: { name: 'Furina', icon: 'Furina' },
-  10000090: { name: 'Charlotte', icon: 'Charlotte' },
-  10000091: { name: 'Navia', icon: 'Navia' },
-  10000092: { name: 'Chevreuse', icon: 'Chevreuse' },
-  10000093: { name: 'Gaming', icon: 'Gaming' },
-  10000094: { name: 'Xianyun', icon: 'Xianyun' },
-  10000095: { name: 'Chiori', icon: 'Chiori' },
-  10000096: { name: 'Arlecchino', icon: 'Arlecchino' },
-  10000097: { name: 'Sethos', icon: 'Sethos' },
-  10000098: { name: 'Clorinde', icon: 'Clorinde' },
-  10000099: { name: 'Sigewinne', icon: 'Sigewinne' },
-  10000100: { name: 'Emilie', icon: 'Emilie' },
-  10000101: { name: 'Kinich', icon: 'Kinich' },
-  10000102: { name: 'Mualani', icon: 'Mualani' },
-  10000103: { name: 'Xilonen', icon: 'Xilonen' },
-  10000104: { name: 'Chasca', icon: 'Chasca' },
-  10000105: { name: 'Ororon', icon: 'Ororon' },
-  10000106: { name: 'Mavuika', icon: 'Mavuika' },
-  10000107: { name: 'Citlali', icon: 'Citlali' },
-};
+// The game and Enka use the same internal UI_* filenames. Keep the complete
+// icon name here so names such as Noel, Hutao and Shougun are not guessed.
+function iconFileName(icon: string): string {
+  return icon.replace(/^UI_AvatarIcon_/, '').replace(/\.png$/i, '');
+}
+
+function avatarSourceUrls(icon: string): string[] {
+  const fileName = iconFileName(icon);
+  if (!fileName) return [];
+
+  const fullName = `UI_AvatarIcon_${fileName}`;
+  return [
+    `https://enka.network/ui/${fullName}.png`,
+    // Mirrors use the same filenames and help when Enka is unavailable.
+    `https://static.nanoka.cc/gi/UI/${fullName}.webp`,
+    `https://gi.yatta.moe/assets/UI/${fullName}.png`,
+  ];
+}
+
+// Try each CDN once, then show a styled placeholder instead of a broken image
+// or an infinite onError loop. The attempt is keyed by icon so selecting a new
+// character does not inherit the previous character's failure state.
+function AvatarImage({
+  icon,
+  name,
+  className,
+}: {
+  icon: string;
+  name: string;
+  className?: string;
+}) {
+  const [failure, setFailure] = useState<{ icon: string; attempt: number } | null>(null);
+  const sources = avatarSourceUrls(icon);
+  const attempt = failure?.icon === icon ? failure.attempt : 0;
+  const initials = name
+    .split(' ')
+    .filter(Boolean)
+    .map((word) => word[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase() || '?';
+
+  if (!sources.length || attempt >= sources.length) {
+    return (
+      <div
+        className={`${className ?? 'w-full h-full'} flex items-center justify-center bg-gradient-to-br from-slate-700 to-slate-900 text-amber-400 font-bold text-center select-none`}
+        role="img"
+        aria-label={name}
+        title={name}
+      >
+        {initials}
+      </div>
+    );
+  }
+
+  const source = sources[attempt];
+  return (
+    <img
+      key={source}
+      src={source}
+      alt={name}
+      className={className ?? 'w-full h-full object-cover'}
+      referrerPolicy="no-referrer"
+      onError={() => setFailure({ icon, attempt: attempt + 1 })}
+    />
+  );
+}
 
 // Demo mock data in case Enka returns 404
 const DEMO_DATA = {
@@ -127,15 +105,15 @@ const DEMO_DATA = {
   },
   avatarInfoList: [
     {
-      avatarId: 10000050, // Raiden Shogun
-      iconName: "UI_AvatarIcon_Raiden",
+      avatarId: 10000052, // Raiden Shogun
+      iconName: "UI_AvatarIcon_Shougun",
       propMap: { "4001": { val: 90 } },
       fightPropMap: { "20": 0.65, "22": 140.0, "23": 240, "28": 40, "5": 1750, "2000": 19000 },
       equipList: []
     },
     {
       avatarId: 10000046, // Hu Tao
-      iconName: "UI_AvatarIcon_HuTao",
+      iconName: "UI_AvatarIcon_Hutao",
       propMap: { "4001": { val: 90 } },
       fightPropMap: { "20": 0.70, "22": 195.0, "23": 100, "28": 150, "5": 1300, "2000": 33000 },
       equipList: []
@@ -155,7 +133,7 @@ const DEMO_DATA = {
       equipList: []
     },
     {
-      avatarId: 10000058, // Shenhe
+      avatarId: 10000063, // Shenhe
       iconName: "UI_AvatarIcon_Shenhe",
       propMap: { "4001": { val: 90 } },
       fightPropMap: { "20": 0.20, "22": 50.0, "23": 190, "28": 20, "5": 1100, "2000": 20000 },
@@ -187,22 +165,20 @@ export default function App() {
     if (data.avatarInfoList && Array.isArray(data.avatarInfoList)) {
       const evaluated: CharacterBuildResult[] = data.avatarInfoList.map((avatar: any) => {
         const avatarId = avatar.avatarId;
-        
-        // Extract icon name from avatar object or fallback to CHARACTER_MAP
-        const rawIconName = avatar.iconName || avatar.flat?.iconName || '';
-        let icon = 'TravelerBoy';
-        if (rawIconName.startsWith('UI_AvatarIcon_')) {
-          icon = rawIconName.replace('UI_AvatarIcon_', '');
-        } else if (CHARACTER_MAP[avatarId]) {
-          icon = CHARACTER_MAP[avatarId].icon;
-        }
+        const character = CHARACTER_MAP[avatarId];
 
-        // Extract name
-        let name = CHARACTER_MAP[avatarId]?.name;
-        if (!name) {
-          // Format icon name as readable character name if not in static map
-          name = icon.replace(/([A-Z])/g, ' $1').trim() || `Personagem #${avatarId}`;
+        // Prefer the icon supplied by the API; otherwise use the official ID mapping.
+        const apiIconName = avatar.iconName || avatar.flat?.iconName || '';
+        const icon = apiIconName || character?.icon || '';
+
+        // Keep the official name when available. Unknown avatars get a readable
+        // fallback and, importantly, no invented Traveler image URL.
+        let name = character?.name;
+        if (!name && icon) {
+          const iconName = iconFileName(icon);
+          name = iconName.replace(/([A-Z])/g, ' $1').trim();
         }
+        if (!name) name = `Personagem #${avatarId}`;
 
         const fightProps = avatar.fightPropMap || {};
         const critRate = (fightProps['20'] || 0) * 100;
@@ -217,7 +193,7 @@ export default function App() {
         const issues: string[] = [];
         let quality: 'green' | 'yellow' | 'red' | 'gray' = 'green';
 
-        if (!CHARACTER_MAP[avatarId] && !rawIconName) {
+        if (!character && !apiIconName) {
           quality = 'gray';
           issues.push('Personagem ainda não cadastrado no banco de builds.');
         } else {
@@ -371,18 +347,20 @@ export default function App() {
                 )}
               </div>
             </div>
-            {isPrivateNotice && (
-              <div className="mt-2 pt-3 border-t border-red-800/40 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs text-slate-300">Quer testar o avaliador mesmo com o perfil privado?</span>
-                <button
-                  type="button"
-                  onClick={loadDemoData}
-                  className="px-4 py-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5" /> Carregar Dados de Exemplo (Demo)
-                </button>
-              </div>
-            )}
+            <div className="mt-2 pt-3 border-t border-red-800/40 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs text-slate-300">
+                {isPrivateNotice
+                  ? 'Quer testar o avaliador mesmo com o perfil privado?'
+                  : 'Não foi possível carregar o perfil. Você pode testar com dados de exemplo.'}
+              </span>
+              <button
+                type="button"
+                onClick={loadDemoData}
+                className="px-4 py-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" /> Carregar Dados de Exemplo (Demo)
+              </button>
+            </div>
           </div>
         )}
 
@@ -447,14 +425,7 @@ export default function App() {
                       title={char.name}
                     >
                       <div className="aspect-square bg-slate-800 rounded-lg overflow-hidden flex items-center justify-center">
-                        <img
-                          src={`https://enka.network/ui/UI_AvatarIcon_${char.icon}.png`}
-                          alt={char.name}
-                          className="w-full h-full object-cover"
-                          onError={(e: any) => {
-                            e.target.src = `https://enka.network/ui/UI_AvatarIcon_TravelerBoy.png`;
-                          }}
-                        />
+                        <AvatarImage icon={char.icon} name={char.name} />
                       </div>
                       <div className="absolute bottom-1 right-1 bg-slate-950/80 text-[10px] font-bold px-1 rounded text-white">
                         {char.level}
@@ -471,11 +442,7 @@ export default function App() {
                 <div className="flex flex-col items-center md:items-start md:w-72 shrink-0 gap-4 border-b md:border-b-0 md:border-r border-slate-800 pb-6 md:pb-0 md:pr-6">
                   <div className="flex items-center gap-4">
                     <div className="w-20 h-20 rounded-2xl bg-slate-800 overflow-hidden border-2 border-amber-500/50 shadow-md">
-                      <img
-                        src={`https://enka.network/ui/UI_AvatarIcon_${selectedChar.icon}.png`}
-                        alt={selectedChar.name}
-                        className="w-full h-full object-cover"
-                      />
+                      <AvatarImage icon={selectedChar.icon} name={selectedChar.name} />
                     </div>
                     <div>
                       <h4 className="text-lg font-bold text-white">{selectedChar.name}</h4>
