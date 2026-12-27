@@ -1,0 +1,6 @@
+{
+  "name": "Avaliador de Builds de Genshin Impact",
+  "description": "Avalia builds de personagens de Genshin Impact usando a API do Enka.Network, com UID padrão e salvamento no navegador.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
