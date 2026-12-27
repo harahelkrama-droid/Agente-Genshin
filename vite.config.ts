@@ -5,7 +5,13 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  // GitHub Pages project sites are served below /<repository>/. The Pages
+  // workflow supplies that path through actions/configure-pages; relative
+  // URLs also keep local production builds portable.
+  const base = process.env.VITE_BASE || './';
+
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
