@@ -93,6 +93,10 @@ function AvatarImage({
   );
 }
 
+function isGitHubPagesHost(): boolean {
+  return typeof window !== 'undefined' && /(^|\.)github\.io$/.test(window.location.hostname);
+}
+
 // Demo mock data in case Enka returns 404
 const DEMO_DATA = {
   playerInfo: {
@@ -155,6 +159,7 @@ export default function App() {
   });
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [isPrivateNotice, setIsPrivateNotice] = useState<boolean>(false);
   const [playerData, setPlayerData] = useState<any>(null);
   const [characters, setCharacters] = useState<CharacterBuildResult[]>([]);
@@ -237,7 +242,10 @@ export default function App() {
   };
 
   const fetchProfile = async (targetUid: string) => {
-    if (!targetUid || targetUid.trim() === '') {
+    const normalizedUid = targetUid.trim();
+    setNotice(null);
+
+    if (!normalizedUid) {
       setError('Por favor, insira um UID válido.');
       return;
     }
@@ -247,21 +255,50 @@ export default function App() {
     setIsPrivateNotice(false);
     setSelectedChar(null);
 
+    // GitHub Pages is static and has no Express proxy. Enka also does not
+    // allow browser CORS requests, so show the demo instead of requesting a
+    // nonexistent same-origin /api route and trying to parse its HTML 404.
+    if (isGitHubPagesHost()) {
+      processAvatarList(DEMO_DATA);
+      localStorage.setItem('genshin_last_uid', normalizedUid);
+      setNotice('Modo demo: o GitHub Pages não possui o proxy do Enka. Para consultar UIDs reais, use a versão com backend.');
+      setLoading(false);
+      return;
+    }
+
     try {
-      const res = await fetch(`/api/enka/${targetUid.trim()}`);
-      const data = await res.json();
+      const res = await fetch(`/api/enka/${encodeURIComponent(normalizedUid)}`, {
+        headers: { Accept: 'application/json' },
+      });
+      const responseText = await res.text();
+      let data: any;
+
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        throw new Error('O servidor retornou uma resposta inválida. Use o modo demo ou tente novamente.');
+      }
 
       if (!res.ok) {
         if (res.status === 404) {
           setIsPrivateNotice(true);
         }
-        throw new Error(data.error || 'UID não encontrado ou perfil privado / inexistente.');
+        throw new Error(data?.error || data?.message || 'UID não encontrado ou perfil privado / inexistente.');
       }
 
-      localStorage.setItem('genshin_last_uid', targetUid.trim());
+      if (!data || typeof data !== 'object') {
+        throw new Error('O Enka.Network retornou dados inválidos.');
+      }
+
+      localStorage.setItem('genshin_last_uid', normalizedUid);
       processAvatarList(data);
     } catch (err: any) {
-      setError(err.message || 'Erro ao conectar com o Enka.Network');
+      const message = err instanceof Error ? err.message : '';
+      setError(
+        message === 'Failed to fetch'
+          ? 'Não foi possível conectar com o Enka.Network. Verifique sua conexão e tente novamente.'
+          : message || 'Erro ao conectar com o Enka.Network'
+      );
       setCharacters([]);
     } finally {
       setLoading(false);
@@ -270,6 +307,7 @@ export default function App() {
 
   const loadDemoData = () => {
     setError(null);
+    setNotice(null);
     setIsPrivateNotice(false);
     processAvatarList(DEMO_DATA);
     localStorage.setItem('genshin_last_uid', uid);
@@ -334,6 +372,16 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 flex flex-col gap-6">
+        {notice && (
+          <div
+            role="status"
+            className="bg-amber-950/40 border border-amber-800/60 rounded-xl p-4 text-amber-200 flex items-start gap-3"
+          >
+            <Sparkles className="w-5 h-5 text-amber-400 shrink-0" />
+            <p className="text-sm">{notice}</p>
+          </div>
+        )}
+
         {error && (
           <div className="bg-red-950/40 border border-red-800/60 rounded-xl p-5 text-red-300 flex flex-col gap-3">
             <div className="flex items-center gap-3">
