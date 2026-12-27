@@ -41,6 +41,8 @@ jobs:
         run: npm run build
         env:
           VITE_BASE: ${{ steps.pages.outputs.base_path }}
+          # Use the public production alias unless the repository variable overrides it.
+          VITE_ENKA_API_URL: ${{ vars.VITE_ENKA_API_URL || 'https://agente-genshin.vercel.app/api/enka' }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
