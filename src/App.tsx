@@ -97,6 +97,11 @@ function isGitHubPagesHost(): boolean {
   return typeof window !== 'undefined' && /(^|\.)github\.io$/.test(window.location.hostname);
 }
 
+const configuredEnkaApiUrl = import.meta.env.VITE_ENKA_API_URL?.trim();
+const enkaApiBase = configuredEnkaApiUrl
+  ? configuredEnkaApiUrl.replace(/\/+$/, '')
+  : '/api/enka';
+
 // Demo mock data in case Enka returns 404
 const DEMO_DATA = {
   playerInfo: {
@@ -256,9 +261,9 @@ export default function App() {
     setSelectedChar(null);
 
     // GitHub Pages is static and has no Express proxy. Enka also does not
-    // allow browser CORS requests, so show the demo instead of requesting a
-    // nonexistent same-origin /api route and trying to parse its HTML 404.
-    if (isGitHubPagesHost()) {
+    // allow browser CORS requests, so show the demo unless a serverless proxy
+    // URL was supplied at build time.
+    if (isGitHubPagesHost() && !configuredEnkaApiUrl) {
       processAvatarList(DEMO_DATA);
       localStorage.setItem('genshin_last_uid', normalizedUid);
       setNotice('Modo demo: o GitHub Pages não possui o proxy do Enka. Para consultar UIDs reais, use a versão com backend.');
@@ -267,7 +272,7 @@ export default function App() {
     }
 
     try {
-      const res = await fetch(`/api/enka/${encodeURIComponent(normalizedUid)}`, {
+      const res = await fetch(`${enkaApiBase}/${encodeURIComponent(normalizedUid)}`, {
         headers: { Accept: 'application/json' },
       });
       const responseText = await res.text();

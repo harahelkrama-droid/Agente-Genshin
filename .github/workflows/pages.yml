@@ -41,6 +41,8 @@ jobs:
         run: npm run build
         env:
           VITE_BASE: ${{ steps.pages.outputs.base_path }}
+          # Optional repository variable containing the public proxy URL.
+          VITE_ENKA_API_URL: ${{ vars.VITE_ENKA_API_URL }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
